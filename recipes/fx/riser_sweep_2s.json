@@ -1,0 +1,13 @@
+{
+  "name": "riser_sweep_2s",
+  "category": "fx",
+  "generator": "trance_noise_sweep",
+  "sample_rate": 44100,
+  "bit_depth": 24,
+  "params": {
+    "duration_sec": 2.0,
+    "start_hz": 240.0,
+    "end_hz": 9000.0
+  },
+  "description": "2-second stereo white-noise riser sweep"
+}

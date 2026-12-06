@@ -1,0 +1,16 @@
+{
+  "name": "uplifting_kick_138",
+  "category": "kicks",
+  "generator": "trance_kick",
+  "sample_rate": 44100,
+  "bit_depth": 24,
+  "params": {
+    "duration_sec": 0.42,
+    "start_hz": 205.0,
+    "end_hz": 49.0,
+    "pitch_decay_sec": 0.042,
+    "amp_decay_sec": 0.15,
+    "drive": 1.75
+  },
+  "description": "Tight uplifting Trance kick tuned around G1/49Hz for 138 BPM"
+}

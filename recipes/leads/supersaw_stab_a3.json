@@ -1,0 +1,14 @@
+{
+  "name": "supersaw_stab_a3",
+  "category": "leads",
+  "generator": "trance_supersaw",
+  "sample_rate": 44100,
+  "bit_depth": 24,
+  "params": {
+    "note_hz": 220.0,
+    "duration_sec": 1.1,
+    "detune_cents": 24.0,
+    "cutoff_hz": 7200.0
+  },
+  "description": "7-voice stereo SuperSaw stab/lead in A3 (220Hz)"
+}

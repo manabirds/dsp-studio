@@ -1,0 +1,78 @@
+name: Build FAUST VST3 (Windows x64)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dsp/**/*.dsp"
+      - ".github/workflows/build-vst3.yml"
+  workflow_dispatch:
+
+jobs:
+  build-vst3:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache JUCE
+        id: cache-juce
+        uses: actions/cache@v4
+        with:
+          path: C:\JUCE
+          key: juce-8.0.10
+
+      - name: Checkout JUCE 8.0.10
+        if: steps.cache-juce.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch 8.0.10 https://github.com/juce-framework/JUCE.git C:\JUCE
+
+      - name: Install FAUST 2.95.5
+        run: |
+          $url = "https://github.com/grame-cncm/faust/releases/download/2.95.5/Faust-2.95.5-win64.exe"
+          $installer = "$env:TEMP\Faust-2.95.5-win64.exe"
+          Invoke-WebRequest -Uri $url -OutFile $installer
+          Start-Process -FilePath $installer -ArgumentList "/S" -Wait
+          "C:\Program Files\Faust\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Build VST3 plugins from dsp/**/*.dsp
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="/c/Program Files/Faust/bin:$PATH"
+          mkdir -p out_vst3
+
+          shopt -s globstar nullglob
+          DSP_FILES=(dsp/**/*.dsp)
+          if [ ${#DSP_FILES[@]} -eq 0 ]; then
+            echo "No .dsp files found under dsp/"
+            exit 0
+          fi
+
+          for dsp in "${DSP_FILES[@]}"; do
+            name=$(basename "$dsp" .dsp)
+            workdir="build_juce/${name}"
+            rm -rf "$workdir"
+            mkdir -p "$workdir"
+            cp "$dsp" "$workdir/${name}.dsp"
+
+            echo "=== Generating JUCE project for ${name} ==="
+            (cd "$workdir" && faust2juce "${name}.dsp")
+
+            echo "=== Building ${name} VST3 ==="
+            cmake -S "$workdir/${name}" -B "$workdir/${name}/build" -DJUCE_DIR="C:/JUCE"
+            cmake --build "$workdir/${name}/build" --config Release --target "${name}_VST3" --parallel
+
+            find "$workdir/${name}/build" -type d -name "*.vst3" -exec cp -r {} out_vst3/ \;
+          done
+
+      - name: Upload VST3 artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: vst3-windows-x64
+          path: out_vst3/*.vst3
+          if-no-files-found: warn
