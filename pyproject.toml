@@ -1,0 +1,24 @@
+[project]
+name = "dsp-studio"
+version = "0.1.0"
+description = "DSP synthesis, FAUST VST3 development, and one-shot sample generation studio"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26.0",
+    "scipy>=1.12.0",
+    "soundfile>=0.12.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.4.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["generators*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

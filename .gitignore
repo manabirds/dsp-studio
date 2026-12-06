@@ -1,0 +1,47 @@
+# Audio binaries (generated one-shots / renders — store in Dropbox, Google Drive, NAS, or FL Studio Packs)
+*.wav
+*.aiff
+*.aif
+*.flac
+*.mp3
+*.ogg
+*.rx2
+
+# Built VST3 / VST2 / native binaries
+*.vst3
+*.vst3/
+*.dll
+*.so
+*.dylib
+*.exe
+*.lib
+*.exp
+*.pdb
+
+# Build & local output artifacts
+build/
+dist/
+out/
+tmp/
+
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
