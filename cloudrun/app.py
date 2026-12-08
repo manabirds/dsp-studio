@@ -13,8 +13,10 @@ from google import genai
 from pydantic import BaseModel, Field
 
 from github_sync import commit_file_to_github
+from token_logger import log_usage
 
-TEXT_MODEL = os.environ.get("GEMINI_TEXT_MODEL", "gemini-4-hydrogen")
+# デフォルトを軽量・低コストモデルへ引き下げ（高度なFAUST生成時は GEMINI_TEXT_MODEL=gemini-3.8-flash 等で上書き可）
+TEXT_MODEL = os.environ.get("GEMINI_TEXT_MODEL", "gemini-3.5-flash-lite")
 IMAGE_MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-nano-banana-2.1")
 
 app = FastAPI(title="dsp-studio Cloud Run API", version="0.1.0")
@@ -109,6 +111,7 @@ async def generate_recipe(req: RecipeRequest) -> dict:
             "schema": OneshotRecipe.model_json_schema(),
         },
     )
+    log_usage("dsp-studio", "generate_recipe", TEXT_MODEL, interaction, meta={"name": req.name})
     if not interaction.output_text:
         raise HTTPException(status_code=502, detail="Empty response from Gemini")
 
@@ -145,6 +148,7 @@ async def generate_faust(req: FaustRequest) -> dict:
             "schema": FaustCodeOutput.model_json_schema(),
         },
     )
+    log_usage("dsp-studio", "generate_faust", TEXT_MODEL, interaction, meta={"name": req.name})
     if not interaction.output_text:
         raise HTTPException(status_code=502, detail="Empty response from Gemini")
 
@@ -169,6 +173,7 @@ async def generate_ui_image(req: UiImageRequest) -> dict:
         model=IMAGE_MODEL,
         input=req.prompt,
     )
+    log_usage("dsp-studio", "generate_ui_image", IMAGE_MODEL, interaction, image_count=1, meta={"name": req.name})
     if not interaction.output_image or not interaction.output_image.data:
         raise HTTPException(status_code=502, detail="No image returned from Gemini")
 
