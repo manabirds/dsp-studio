@@ -43,7 +43,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          export PATH="/c/Program Files/Faust/bin:$PATH"
+          export PATH="/c/Program Files/Faust/bin:/c/Program Files/Git/usr/bin:$PATH"
+          # faust2juce calls `shasum` (macOS name); Git Bash ships sha1sum only
+          if ! command -v shasum >/dev/null 2>&1; then
+            mkdir -p "$HOME/bin"
+            printf '#!/bin/sh\nexec sha1sum "$@"\n' > "$HOME/bin/shasum"
+            chmod +x "$HOME/bin/shasum"
+            export PATH="$HOME/bin:$PATH"
+          fi
           mkdir -p out_vst3
 
           shopt -s globstar nullglob
